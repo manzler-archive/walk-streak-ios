@@ -7,25 +7,37 @@
 
 import SwiftUI
 import SwiftData
+import HealthKit
 
 @main
-struct walk_streakApp: App {
-    var sharedModelContainer: ModelContainer = {
-        let schema = Schema([
-            Item.self,
-        ])
+struct WalkStreakApp: App {
+    let healthStore: HKHealthStore?
+    let sharedModelContainer: ModelContainer
+    
+    init() {
+        if HKHealthStore.isHealthDataAvailable() {
+            healthStore = HKHealthStore()
+        } else {
+            healthStore = nil
+        }
+        
+        let schema = Schema([Item.self])
         let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
-
         do {
-            return try ModelContainer(for: schema, configurations: [modelConfiguration])
+            sharedModelContainer = try ModelContainer(for: schema, configurations: [modelConfiguration])
         } catch {
             fatalError("Could not create ModelContainer: \(error)")
         }
-    }()
-
+    }
+    
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            if let healthStore = healthStore {
+                MainTabView(healthStore: healthStore)
+            } else {
+                Text("HealthKit is not available on this device.")
+                    .padding()
+            }
         }
         .modelContainer(sharedModelContainer)
     }
