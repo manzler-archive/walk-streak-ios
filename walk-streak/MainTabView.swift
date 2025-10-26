@@ -9,7 +9,7 @@ import SwiftUI
 import HealthKit
 
 struct MainTabView: View {
-    let healthStore: HKHealthStore
+    @State var healthStore: HKHealthStore
     @State private var showSettings = false
     
     var body: some View {
@@ -20,7 +20,7 @@ struct MainTabView: View {
                         Label("Home", systemImage: "figure.walk")
                     }
                 
-                HistoryView()
+                HistoryView(hkManager: HealthKitManager(healthStore: healthStore))
                     .tabItem {
                         Label("History", systemImage: "clock.arrow.circlepath")
                     }

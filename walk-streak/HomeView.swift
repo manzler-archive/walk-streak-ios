@@ -12,7 +12,7 @@ import HealthKit
 
 struct HomeView: View {
     @StateObject var hkManager: HealthKitManager
-    @State private var dailyGoal: Double = 10000
+    @AppStorage("dailyGoal") private var dailyGoal: Double = 10000
     
     var body: some View {
         VStack(spacing: 40) {
@@ -47,18 +47,4 @@ struct HomeView: View {
             }
         }
     }
-}
-
-class MockHealthKitManager: HealthKitManager {
-    override init(healthStore: HKHealthStore) {
-        super.init(healthStore: healthStore)
-        self.stepsToday = 7423
-    }
-
-    override func fetchTodaySteps() { /* do nothing */ }
-    override func requestAuthorization(completion: @escaping (Bool) -> Void) { completion(true) }
-}
-
-#Preview {
-    HomeView(hkManager: MockHealthKitManager(healthStore: HKHealthStore()))
 }
